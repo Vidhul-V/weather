@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Weather App</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <style>
+    body {
+      background: linear-gradient(to right, #e0f7fa, #ffffff);
+    }
+    .weather-card {
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      border-radius: 8px;
+      display: none; 
+    }
+    .error {
+      color: red;
+      font-weight: bold;
+      display: none;
+    }
+    .weather-icon {
+      width: 100px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container py-5">
+    <header class="text-center mb-5">
+      <h1 class="display-5 fw-bold text-primary"> Weather App</h1>
+      <p class="lead text-muted">Get real-time weather updates for any city</p>
+    </header>
+
+    <form id="weatherForm" class="row g-3 justify-content-center mb-4" aria-label="Weather search form">
+      <div class="col-md-6">
+        <input type="text" id="cityInput" class="form-control" placeholder="Enter city name" required />
+      </div>
+      <div class="col-md-auto">
+        <button type="submit" class="btn btn-primary px-4">Get Weather</button>
+      </div>
+    </form>
+
+    
+    <p class="error text-center"> City not found. Please try again.</p>
+
+    
+    <div class="weather-card p-4 text-center bg-light">
+      <h2 class="city"></h2>
+      <img id="weathericon" class="weather-icon" src="https://www.google.com/url?sa=i&url=https%3A%2F%2Fwww.bigcountryhomepage.com%2Fweather%2Fwake-up-weather-the-first-day-of-meteorological-fall-brings-cooler-temperatures-and-more-rain-chances%2F&psig=AOvVaw1zfDg7i8u8K9xVo9xmCQ8c&ust=1759814710407000&source=images&cd=vfe&opi=89978449&ved=0CBUQjRxqFwoTCLD2wuzqjpADFQAAAAAdAAAAABAV" alt="Weather Icon" />
+      <h3 class="temp"></h3>
+      <p>Humidity: <span class="humidity"></span></p>
+      <p>Wind: <span class="wind"></span></p>
+    </div>
+  </div>
+
+  <script>
+    const apiKey = "a0898d4175a5b51d336f2beac0c3c2ad";
+    const apiUrl = "https://api.openweathermap.org/data/2.5/weather?units=metric&q=";
+
+    const weatherForm = document.getElementById("weatherForm");
+    const cityInput = document.getElementById("cityInput");
+    const weatherIcon = document.getElementById("weathericon");
+
+    async function checkWeather(city) {
+      const response = await fetch(`${apiUrl}${city}&appid=${apiKey}`);
+
+      if (response.status == 404) {
+        document.querySelector(".error").style.display = "block";
+        document.querySelector(".weather-card").style.display = "none";
+      } else {
+        const data = await response.json();
+
+        document.querySelector(".city").innerHTML = data.name;
+        document.querySelector(".temp").innerHTML = Math.floor(data.main.temp) + "°C";
+        document.querySelector(".humidity").innerHTML = data.main.humidity + "%";
+        document.querySelector(".wind").innerHTML = data.wind.speed + " Km/h";
+
+        if (data.weather[0].main == "Clouds") {
+          weatherIcon.src = "./images/clouds.png";
+        } else if (data.weather[0].main == "Clear") {
+          weatherIcon.src = "./images/clear.png";
+        } else if (data.weather[0].main == "Rain") {
+          weatherIcon.src = "./images/rain.png";
+        } else if (data.weather[0].main == "Drizzle") {
+          weatherIcon.src = "./images/drizzle.png";
+        } else if (data.weather[0].main == "Mist") {
+          weatherIcon.src = "./images/mist.png";
+        }
+
+        document.querySelector(".weather-card").style.display = "block";
+        document.querySelector(".error").style.display = "none";
+      }
+    }
+
+    
+    weatherForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      checkWeather(cityInput.value);
+    });
+  </script>
+</body>
+</html>
+
+
